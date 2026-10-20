@@ -1,21 +1,51 @@
 package Usuarios;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 import Cadastro.Dados;
 
 public class TimeOperacao {
     public static void executar(Scanner scanner) throws Exception {
-        System.out.println("\n|----------Time de Operação----------|");
+        System.out.println("|---------------------|");
+        System.out.println("|  Time de Operação   |");
+        System.out.println("|---------------------|");
         System.out.println("Preencha as informações: ");
 
-        int funcionarios = lerNumeroPositivo(scanner, "Digite o n° de funcionários por equipe: ");
-        int docas = lerNumeroPositivo(scanner, "Digite o n° de docas disponíveis: ");
-        Dados.registrarOperacao(funcionarios, docas);
-        System.out.println("Registro da operação salvo!");
+        registrarEquipes(scanner);
+        System.out.println("Registro das equipes salvo!");
 
         mostrarRegistrosFornecedores();
         registrarChegadaSaida(scanner);
         System.out.println("\nRegistros da operação finalizados.");
+    }
+
+    public static void registrarEquipes(Scanner scanner) throws Exception {
+        int equipes = lerNumeroPositivo(scanner, "Digite o número de equipes: ");
+
+        ArrayList<String> integrantes = new ArrayList<>();
+        ArrayList<String> docas = new ArrayList<>();
+
+        for (int i = 1; i <= equipes; i++) {
+            System.out.println("\n--- Equipe " + i + " ---");
+
+            int qtdIntegrantes = lerNumeroPositivo(scanner,
+                    "Digite o número de integrantes da equipe " + i + ": ");
+
+            int doca;
+            while (true) {
+                doca = lerNumeroPositivo(scanner, "Digite o número da doca designada para a equipe " + i + ": ");
+
+                if (!docas.contains(String.valueOf(doca))) {
+                    break;
+                }
+                System.out.println("A doca " + doca + " já foi designada para outra equipe.");
+            }
+
+            integrantes.add(String.valueOf(qtdIntegrantes));
+            docas.add(String.valueOf(doca));
+        }
+
+        Dados.registrarEquipes(integrantes, docas);
     }
 
     public static int lerNumeroPositivo(Scanner scanner, String pergunta) {
@@ -37,8 +67,9 @@ public class TimeOperacao {
     }
 
     public static void mostrarRegistrosFornecedores() {
-        System.out.println("\n|----------Registros dos fornecedores----------|");
-
+        System.out.println("|-------------------------------|");
+        System.out.println("|  Registros dos fornecedores   |");
+        System.out.println("|-------------------------------|");
         if (Dados.agEmails.isEmpty()) {
             System.out.println("Nenhum agendamento cadastrado ainda.");
             return;

@@ -5,8 +5,7 @@ import java.util.Scanner;
 public class Cadastro {
     public static String executar(Scanner scanner) throws Exception {
         // Cadastro se não possui
-
-        System.out.println("Digite o Nome e Sobrenome: ");
+        System.out.println("\nDigite o Nome e Sobrenome: ");
         String nome = scanner.nextLine().trim();
         while (!nome.matches("[\\p{L} ]+")) {
             System.out.println("Nome inválido. Use apenas letras e espaços: ");
@@ -16,7 +15,7 @@ public class Cadastro {
         System.out.println("Digite o email: ");
         String email = scanner.nextLine().trim().toLowerCase();
         while (!email.matches("[^@ ]+@[^@ ]+\\.[^@ ]+") || Dados.emails.contains(email)) {
-            System.out.println("Email inválido ou já cadastrado. Digite novamente: ");
+            System.out.println("E-mail inválido ou já cadastrado. Digite o e-mail novamente: ");
             email = scanner.nextLine().trim().toLowerCase();
         }
 
@@ -32,7 +31,7 @@ public class Cadastro {
         String repetida = scanner.nextLine();
 
         while (!senha.equals(repetida)) {
-            System.out.println("As senhas não coincidem. Repita a senha: ");
+            System.out.println("Senhas não coincidem. Repita a senha: ");
             repetida = scanner.nextLine();
         }
 

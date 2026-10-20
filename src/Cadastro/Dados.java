@@ -18,11 +18,14 @@ public class Dados {
     public static ArrayList<String> dias = new ArrayList<>();
     public static ArrayList<String> horarios = new ArrayList<>();
     public static ArrayList<String> statusAg = new ArrayList<>();
+    public static ArrayList<String> confirmacoes = new ArrayList<>();
+    public static ArrayList<String> qtdCaminhoes = new ArrayList<>();
 
     public static ArrayList<String> horarioChegadas = new ArrayList<>();
     public static ArrayList<String> horarioSaidas = new ArrayList<>();
-    public static int funcionariosPorEquipe = 0;
-    public static int docasDisponiveis = 0;
+
+    public static ArrayList<String> equipeIntegrantes = new ArrayList<>();
+    public static ArrayList<String> equipeDocas = new ArrayList<>();
 
     private static String valor(String parte) {
         int posicao = parte.indexOf(": ");
@@ -34,7 +37,6 @@ public class Dados {
         return parte.substring(posicao + 2).trim();
     }
 
-    // usuarios
     public static void salvar(String nome, String email, String senha, String tipo) throws Exception {
         FileWriter arquivo = new FileWriter("usuarios.txt", true);
         arquivo.write("Nome: " + nome + " ;" + "E-mail: " + email + " ;" + "Senha: " + senha + " ;" + "Tipo: "
@@ -71,18 +73,26 @@ public class Dados {
         }
     }
 
-    // agendamentos
-    public static void salvarAgendamento(String emailAgendamento, String quantidade, String tipoDeProduto,
-            String placa, String dia, String horario, String status) throws Exception {
-        FileWriter arquivoAgendamento = new FileWriter("agendamentos.txt", true);
-        arquivoAgendamento.write("E-mail do agendamento: " + emailAgendamento + " ;" + "Quantidade: " + quantidade
-                + " ;" + "Tipo de produto: " + tipoDeProduto + " ;" + "Placa do veículo: " + placa + " ;"
-                + "Dia: " + dia + " ;" + "Horário: " + horario + " ;" + "Status: " + status + "\n");
+    public static void salvarAgendamentos() throws Exception {
+        FileWriter arquivoAgendamento = new FileWriter("agendamentos.txt");
+
+        for (int i = 0; i < agEmails.size(); i++) {
+            arquivoAgendamento.write("E-mail do agendamento: " + agEmails.get(i) + " ;"
+                    + "Quantidade: " + qtd.get(i) + " ;"
+                    + "Tipo de produto: " + tiposprodutos.get(i) + " ;"
+                    + "Placa do veículo: " + placas.get(i) + " ;"
+                    + "Dia: " + dias.get(i) + " ;"
+                    + "Horário: " + horarios.get(i) + " ;"
+                    + "Status: " + statusAg.get(i) + " ;"
+                    + "Confirmação: " + confirmacoes.get(i) + " ;"
+                    + "Quantidade de caminhões: " + qtdCaminhoes.get(i) + "\n");
+        }
+
         arquivoAgendamento.close();
     }
 
     public static void registrarAgendamento(String email, String quantidade, String tipoDeProduto,
-            String placa, String dia, String horario, String status) throws Exception {
+            String placa, String dia, String horario, String status, String caminhoes) throws Exception {
         agEmails.add(email);
         qtd.add(quantidade);
         tiposprodutos.add(tipoDeProduto);
@@ -90,12 +100,24 @@ public class Dados {
         dias.add(dia);
         horarios.add(horario);
         statusAg.add(status);
+        confirmacoes.add("Pendente");
+        qtdCaminhoes.add(caminhoes);
 
         horarioChegadas.add("-");
         horarioSaidas.add("-");
 
-        salvarAgendamento(email, quantidade, tipoDeProduto, placa, dia, horario, status);
+        salvarAgendamentos();
         salvarHorarios();
+    }
+
+    public static void confirmarAgendamento(int posicao) throws Exception {
+        confirmacoes.set(posicao, "Confirmado");
+        salvarAgendamentos();
+    }
+
+    public static void alterarStatus(int posicao, String novoStatus) throws Exception {
+        statusAg.set(posicao, novoStatus);
+        salvarAgendamentos();
     }
 
     public static void carregarAgendamento() throws Exception {
@@ -124,13 +146,24 @@ public class Dados {
                 dias.add(valor(partes[4]));
                 horarios.add(valor(partes[5]));
                 statusAg.add(valor(partes[6]));
+
+                if (partes.length >= 8) {
+                    confirmacoes.add(valor(partes[7]));
+                } else {
+                    confirmacoes.add("Pendente");
+                }
+
+                if (partes.length >= 9) {
+                    qtdCaminhoes.add(valor(partes[8]));
+                } else {
+                    qtdCaminhoes.add("1");
+                }
             }
 
             leitor.close();
         }
     }
 
-    // chegada e saida
     public static void salvarHorarios() throws Exception {
         FileWriter arquivo = new FileWriter("chegadas_saidas.txt");
         for (int i = 0; i < horarioChegadas.size(); i++) {
@@ -184,13 +217,24 @@ public class Dados {
         }
     }
 
-    // time de operacao
-    public static void registrarOperacao(int funcionarios, int docas) throws Exception {
-        funcionariosPorEquipe = funcionarios;
-        docasDisponiveis = docas;
+    public static void registrarEquipes(ArrayList<String> integrantes, ArrayList<String> docas)
+            throws Exception {
+        equipeIntegrantes.clear();
+        equipeDocas.clear();
+        equipeIntegrantes.addAll(integrantes);
+        equipeDocas.addAll(docas);
 
-        FileWriter arquivo = new FileWriter("operacao.txt"); // reescreve: guarda só o valor mais recente
-        arquivo.write("Funcionários: " + funcionarios + " ;" + "Docas: " + docas + "\n");
+        salvarEquipes();
+    }
+
+    public static void salvarEquipes() throws Exception {
+        FileWriter arquivo = new FileWriter("operacao.txt");
+
+        for (int i = 0; i < equipeIntegrantes.size(); i++) {
+            arquivo.write("Equipe: " + (i + 1) + " ;" + "Integrantes: " + equipeIntegrantes.get(i) + " ;"
+                    + "Doca: " + equipeDocas.get(i) + "\n");
+        }
+
         arquivo.close();
     }
 
@@ -200,17 +244,21 @@ public class Dados {
         if (arquivo.exists()) {
             Scanner leitor = new Scanner(arquivo);
 
-            if (leitor.hasNextLine()) {
-                String[] partes = leitor.nextLine().split(";");
+            while (leitor.hasNextLine()) {
+                String linha = leitor.nextLine();
 
-                if (partes.length >= 2) {
-                    try {
-                        funcionariosPorEquipe = Integer.parseInt(valor(partes[0]));
-                        docasDisponiveis = Integer.parseInt(valor(partes[1]));
-                    } catch (NumberFormatException e) {
-                        // arquivo estragado: mantém os valores 0
-                    }
+                if (linha.isBlank()) {
+                    continue;
                 }
+
+                String[] partes = linha.split(";");
+
+                if (partes.length < 3) {
+                    continue;
+                }
+
+                equipeIntegrantes.add(valor(partes[1]));
+                equipeDocas.add(valor(partes[2]));
             }
 
             leitor.close();

@@ -4,7 +4,9 @@ import java.util.Scanner;
 
 public class Login {
     public static String executar(Scanner scanner) {
-        System.out.println("|----------Login de usuário----------|");
+        System.out.println("|----------------------|");
+        System.out.println("|   Login de usuário   |");
+        System.out.println("|----------------------|");
 
         String email = "";
         String senha = "";
@@ -34,9 +36,7 @@ public class Login {
                 }
             }
         }
-
         
-
         int posicao = Dados.emails.indexOf(email);
 
         if (posicao != -1 && Dados.senhas.get(posicao).equals(senha)) {

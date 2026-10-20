@@ -3,8 +3,10 @@ import java.util.Scanner;
 import Cadastro.Cadastro;
 import Cadastro.Dados;
 import Cadastro.Login;
+import Usuarios.Administrador;
 import Usuarios.Fornecedor;
 import Usuarios.TimeOperacao;
+import Usuarios.TimePlanejamento;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -16,7 +18,9 @@ public class Main {
         Dados.carregarHorarios();
         Dados.carregarOperacao();
 
-        System.out.println("|----------Tela de Login----------|");
+        System.out.println("|-----------------------|");
+        System.out.println("|  Cadastro de usuário  |");
+        System.out.println("|-----------------------|");
 
         String emailLogado = null;
 
@@ -47,11 +51,11 @@ public class Main {
         if (tipo.equals("4")) {
             Fornecedor.executar(scanner, email);
         } else if (tipo.equals("3")) {
-            System.out.println("Tela do Time de Planejamento em construção.");
+            TimePlanejamento.executar(scanner);
         } else if (tipo.equals("2")) {
             TimeOperacao.executar(scanner);
         } else if (tipo.equals("1")) {
-            System.out.println("Tela do Administrador em construção.");
+            Administrador.executar(scanner, email);
         }
     }
 }
