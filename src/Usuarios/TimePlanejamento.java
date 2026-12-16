@@ -4,28 +4,22 @@ import java.util.Scanner;
 import Cadastro.Dados;
 
 public class TimePlanejamento {
-    public static final String VERDE = "\u001B[32m";
-    public static final String AMARELO = "\u001B[33m";
-    public static final String VERMELHO = "\u001B[31m";
-    public static final String RESET = "\u001B[0m";
 
     public static void executar(Scanner scanner) throws Exception {
         System.out.println("|--------------------------|");
-        System.out.println("|   Time de Planejamento   |");
+        System.out.println("|-- Time de Planejamento --|");
         System.out.println("|--------------------------|");
 
-        mostrarRegistrosFornecedores();   
-        mostrarRegistrosTimeOperacao();   
-        confirmarAgendamentos(scanner);   
-        alterarStatusCaminhoes(scanner);  
+        mostrarRegistrosFornecedores();
+        mostrarRegistrosTimeOperacao();
+        confirmarAgendamentos(scanner);
+        alterarStatusCaminhoes(scanner);
 
         System.out.println("\nRegistros do planejamento finalizados.");
     }
 
     public static void mostrarRegistrosFornecedores() {
-        System.out.println("|--------------------------------|");
-        System.out.println("|   Registros dos fornecedores   |");
-        System.out.println("|--------------------------------|");
+        System.out.println("\n|----- Registros dos fornecedores -----|");
 
         if (Dados.agEmails.isEmpty()) {
             System.out.println("Nenhum agendamento cadastrado ainda.");
@@ -42,18 +36,16 @@ public class TimePlanejamento {
             }
 
             System.out.println("\n" + (i + 1) + ") Fornecedor: " + nome);
-            System.out.println("   Placa: " + Dados.placas.get(i));
+            System.out.println("   Placa(s): " + Dados.placas.get(i));
             System.out.println("   Dia/horário: " + Dados.dias.get(i) + " às " + Dados.horarios.get(i));
             System.out.println("   Quantidade: " + Dados.qtd.get(i) + " | Tipos: " + Dados.tiposprodutos.get(i));
             System.out.println("   Agendamento: " + Dados.confirmacoes.get(i));
-            System.out.println("   Status: " + colorir(Dados.statusAg.get(i)));
+            System.out.println("   Status: " + Dados.statusAg.get(i)); 
         }
     }
 
     public static void mostrarRegistrosTimeOperacao() {
-        System.out.println("|-----------------------------------|");
-        System.out.println("|   Registros do time de operação   |");
-        System.out.println("|-----------------------------------|");
+        System.out.println("\n|----- Registros do time de operação -----|");
 
         if (Dados.equipeIntegrantes.isEmpty()) {
             System.out.println("O time de operação ainda não registrou as equipes.");
@@ -73,20 +65,24 @@ public class TimePlanejamento {
 
         System.out.println("\nChegadas e saídas dos caminhões:");
         for (int i = 0; i < Dados.horarioChegadas.size(); i++) {
-            System.out.println((i + 1) + ") Placa: " + Dados.placas.get(i)
-                    + " | Chegada: " + Dados.horarioChegadas.get(i)
-                    + " | Saída: " + Dados.horarioSaidas.get(i));
+            String[] placas = Dados.placasDoAgendamento(i);
+            String[] chegadas = Dados.chegadasDoAgendamento(i);
+            String[] saidas = Dados.saidasDoAgendamento(i);
+
+            for (int c = 0; c < placas.length; c++) {
+                System.out.println("Agendamento " + (i + 1) + " | Placa: " + placas[c]
+                        + " | Chegada: " + chegadas[c]
+                        + " | Saída: " + saidas[c]);
+            }
         }
     }
 
     public static void confirmarAgendamentos(Scanner scanner) throws Exception {
         if (Dados.agEmails.isEmpty()) {
-            return; 
+            return;
         }
 
-        System.out.println("|----------------------------|");
-        System.out.println("|   Confirmar agendamentos   |");
-        System.out.println("|----------------------------|");
+        System.out.println("|----- Confirmar agendamentos -----|");
 
         while (true) {
             int escolha = lerNumeroEntre(scanner,
@@ -104,7 +100,7 @@ public class TimePlanejamento {
                 continue;
             }
 
-            if (Fornecedor.confirmar(scanner, "Deseja confirmar o agendamento da placa "
+            if (Fornecedor.confirmar(scanner, "Deseja confirmar o agendamento da(s) placa(s) "
                     + Dados.placas.get(posicao) + "?")) {
                 Dados.confirmarAgendamento(posicao);
                 System.out.println("Agendamento confirmado!");
@@ -118,9 +114,7 @@ public class TimePlanejamento {
         }
 
         mostrarRegistrosFornecedores();
-        System.out.println("|----------------------------------|");
-        System.out.println("|   Alterar status dos caminhões   |");
-        System.out.println("|----------------------------------|");
+        System.out.println("\n|----- Alterar status dos caminhões -----|");
 
         while (true) {
             int escolha = lerNumeroEntre(scanner,
@@ -133,7 +127,7 @@ public class TimePlanejamento {
 
             int posicao = escolha - 1;
 
-            System.out.println("Status atual: " + colorir(Dados.statusAg.get(posicao)));
+            System.out.println("Status atual: " + Dados.statusAg.get(posicao));
             System.out.println("Escolha o novo status:");
             System.out.println("1 - A caminho");
             System.out.println("2 - Atrasado");
@@ -151,19 +145,7 @@ public class TimePlanejamento {
             }
 
             Dados.alterarStatus(posicao, novoStatus);
-            System.out.println("Status atualizado: " + colorir(novoStatus));
-        }
-    }
-
-
-    //A caminho = verde, Atrasado = amarelo, Não iniciou trajeto = vermelho.
-    public static String colorir(String status) {
-        if (status.equals("A caminho")) {
-            return VERDE + status + RESET;
-        } else if (status.equals("Atrasado")) {
-            return AMARELO + status + RESET;
-        } else {
-            return VERMELHO + status + RESET;
+            System.out.println("Status atualizado: " + novoStatus);
         }
     }
 

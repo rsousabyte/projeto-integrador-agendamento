@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class Administrador {
     public static void executar(Scanner scanner, String email) throws Exception {
         System.out.println("|-------------------|");
-        System.out.println("|   Administrador   |");
+        System.out.println("|-- Administrador --|");
         System.out.println("|-------------------|");
 
         boolean sair = false;
@@ -25,7 +25,7 @@ public class Administrador {
             } else if (opcao.equals("3")) {
                 TimePlanejamento.executar(scanner);
             } else if (opcao.equals("4")) {
-                System.out.println("Sistema encerrado.");
+                System.out.println("Saindo da tela de Administrador.");
                 sair = true;
             } else {
                 System.out.println("Opção inválida. Digite um número de 1 a 4.");

@@ -37,6 +37,47 @@ public class Dados {
         return parte.substring(posicao + 2).trim();
     }
 
+    public static String[] placasDoAgendamento(int posicao) {
+        return placas.get(posicao).split(", ");
+    }
+
+    public static String[] chegadasDoAgendamento(int posicao) {
+        return horarioChegadas.get(posicao).split(", ");
+    }
+
+    public static String[] saidasDoAgendamento(int posicao) {
+        return horarioSaidas.get(posicao).split(", ");
+    }
+
+    public static String criarHorariosVazios(String placasDoAgendamento) {
+        int quantidade = placasDoAgendamento.split(", ").length;
+
+        String resultado = "-";
+        for (int i = 1; i < quantidade; i++) {
+            resultado = resultado + ", -";
+        }
+        return resultado;
+    }
+
+    public static String ajustarHorarios(String horariosDoAgendamento, int quantidade) {
+        String[] partes = horariosDoAgendamento.split(", ");
+
+        String resultado = "";
+        for (int i = 0; i < quantidade; i++) {
+            String item = "-";
+            if (i < partes.length && !partes[i].isBlank()) {
+                item = partes[i].trim();
+            }
+
+            if (i == 0) {
+                resultado = item;
+            } else {
+                resultado = resultado + ", " + item;
+            }
+        }
+        return resultado;
+    }
+
     public static void salvar(String nome, String email, String senha, String tipo) throws Exception {
         FileWriter arquivo = new FileWriter("usuarios.txt", true);
         arquivo.write("Nome: " + nome + " ;" + "E-mail: " + email + " ;" + "Senha: " + senha + " ;" + "Tipo: "
@@ -103,8 +144,9 @@ public class Dados {
         confirmacoes.add("Pendente");
         qtdCaminhoes.add(caminhoes);
 
-        horarioChegadas.add("-");
-        horarioSaidas.add("-");
+        String vazios = criarHorariosVazios(placa);
+        horarioChegadas.add(vazios);
+        horarioSaidas.add(vazios);
 
         salvarAgendamentos();
         salvarHorarios();
@@ -173,9 +215,17 @@ public class Dados {
         arquivo.close();
     }
 
-    public static void registrarHorarios(int posicao, String chegada, String saida) throws Exception {
-        horarioChegadas.set(posicao, chegada);
-        horarioSaidas.set(posicao, saida);
+    public static void registrarHorarios(int posicao, int caminhao, String chegada, String saida)
+            throws Exception {
+        String[] chegadas = chegadasDoAgendamento(posicao);
+        String[] saidas = saidasDoAgendamento(posicao);
+
+        chegadas[caminhao] = chegada;
+        saidas[caminhao] = saida;
+
+        horarioChegadas.set(posicao, String.join(", ", chegadas));
+        horarioSaidas.set(posicao, String.join(", ", saidas));
+
         salvarHorarios();
     }
 
@@ -214,6 +264,12 @@ public class Dados {
         while (horarioChegadas.size() > agEmails.size()) {
             horarioChegadas.remove(horarioChegadas.size() - 1);
             horarioSaidas.remove(horarioSaidas.size() - 1);
+        }
+
+        for (int i = 0; i < agEmails.size(); i++) {
+            int quantidadeDeCaminhoes = placasDoAgendamento(i).length;
+            horarioChegadas.set(i, ajustarHorarios(horarioChegadas.get(i), quantidadeDeCaminhoes));
+            horarioSaidas.set(i, ajustarHorarios(horarioSaidas.get(i), quantidadeDeCaminhoes));
         }
     }
 
